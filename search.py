@@ -1,11 +1,13 @@
-"""Three ways to search: by meaning (vectors), by exact words (BM25), and both together (hybrid)."""
+"""Four ways to search: by meaning (vectors), by exact words (BM25), both (hybrid), and with a reranker."""
 import re
 from functools import cache
 import chromadb
+from fastembed.rerank.cross_encoder import TextCrossEncoder
 from rank_bm25 import BM25Okapi
 from common import COLLECTION, embed_question
 
-CANDIDATES = 20             # how many chunks each search gives to the fusion
+CANDIDATES = 20             # how many chunks each search gives to the fusion or to the reranker
+RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"    # small, English only, runs on the CPU
 RRF_K = 60                  # usual value: reduces the distance between the first positions
 
 @cache
@@ -42,3 +44,15 @@ def hybrid_search(question, k):
             entry = fused.setdefault(c["id"], {**c, "score": 0})
             entry["score"] += 1 / (RRF_K + rank)
     return sorted(fused.values(), key=lambda c: c["score"], reverse=True)[:k]
+
+@cache
+def reranker():
+    return TextCrossEncoder(RERANK_MODEL)
+
+def rerank_search(question, k):
+    """The reranker reads question and chunk together. It takes all the candidates of both searches (max 40)."""
+    found = vector_search(question, CANDIDATES) + keyword_search(question, CANDIDATES)
+    candidates = list({c["id"]: c for c in found}.values())          # one copy of each chunk
+    scores = reranker().rerank(question, [c["text"] for c in candidates])
+    scored = [{**c, "score": float(s)} for c, s in zip(candidates, scores)]
+    return sorted(scored, key=lambda c: c["score"], reverse=True)[:k]

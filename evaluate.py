@@ -1,7 +1,7 @@
 """Measure retrieval on questions.json. With --answers, also print the LLM answers to check by hand."""
 import json, sys
 from ask import K, answer, retrieve
-from search import hybrid_search, keyword_search, vector_search
+from search import hybrid_search, keyword_search, rerank_search, vector_search
 
 DEPTH = 20                  # look deeper than K, to see how far a missed article is
 
@@ -23,7 +23,8 @@ def mrr(ranks):
 if __name__ == "__main__":
     questions = json.load(open("questions.json", encoding="utf-8"))
     answerable = [q for q in questions if q["articles"]]     # the others have no right chunk to find
-    searches = {"vector": vector_search, "bm25": keyword_search, "hybrid": hybrid_search}
+    searches = {"vector": vector_search, "bm25": keyword_search, "hybrid": hybrid_search,
+                "rerank": rerank_search}
     ranks = {name: [first_rank(search(q["question"], DEPTH), q["articles"]) for q in answerable]
              for name, search in searches.items()}
 

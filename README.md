@@ -20,21 +20,28 @@ Personal learning project. Answers questions on the 2026 F1 Sporting Regulations
 
 | Retrieval | recall@5 | MRR@20 | direct (16) | paraphrased (12) | code (8) |
 |---|---|---|---|---|---|
-| Vector search | 0.89 (32/36) | **0.82** | 16 | **11** | 5 |
+| Vector search | 0.89 (32/36) | 0.82 | 16 | **11** | 5 |
 | BM25 | 0.81 (29/36) | 0.71 | 16 | 5 | **8** |
 | **Hybrid (in use)** | **0.94 (34/36)** | 0.79 | 16 | 10 | **8** |
+| Hybrid candidates + reranker | 0.92 (33/36) | **0.83** | 16 | 10 | 7 |
 
 The last three columns count the questions with the right article in the top 5.
 - Vectors miss codes, BM25 misses paraphrases: they fail on different questions.
 - Hybrid search has a cost: a chunk found by both searches always beats a chunk found by one (20 candidates per list, RRF k = 60). So a paraphrase that only the vectors understand goes down: question 17 from 2 to 10.
 - Both searches fail question 37 ("The lights procedure was called off once"): vectors rank it 16th, BM25 does not find it.
 
+**Reranker: tested, not adopted.** A cross-encoder (`ms-marco-MiniLM-L-6-v2`, on the CPU) reads the question and each candidate together, up to 40 candidates.
+- It puts the right article first more often (27 questions against 25), but finds one less in the top 5. The LLM receives 5 chunks, so recall@5 matters more here.
+- Search takes about 0.8 s instead of 0.1 s. One question of difference is noise: the reranker is not proven worse, but it does not justify its cost.
+- Compared with hybrid search, 10 questions improve and 5 get worse. All 4 questions on document codes improve, all 3 on article numbers ("What does article B5.1.1 say?") get worse: similar articles rank above the right one.
+- It is a small model trained on web searches. In question 31 it does not connect "guests" and "badge" with "all persons" and "pass": from 5 to 21.
+
 First test, 15 questions (13 for retrieval): hybrid search improved recall@5 from 0.85 to 1.00. With more questions the value is 0.94, so the first set was too easy.
 
 Answers, checked by hand on those 15 questions (`evaluate.py --answers`): 13 correct, 1 partly correct, 1 wrong ("car lengths" became "carrelli", trolleys, in Italian). In both cases the right article was in the top 5, so the error comes from the LLM, not from the search.
 
 ## Limits
-- No reranker. BM25 cannot match Italian questions with the English text, except for shared words.
+- BM25 cannot match Italian questions with the English text, except for shared words.
 - Small test set: with 36 questions, one question moves recall by about 3 points.
 - The LLM is a coding model: its Italian contains wrong words.
 
