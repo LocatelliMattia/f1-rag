@@ -14,9 +14,18 @@ Personal learning project. Answers questions on the 2026 F1 Sporting Regulations
 - **embeddinggemma**: multilingual, indexes everything in about 25 s. bge-m3 gave NaN errors on this GPU and took over 2 minutes.
 - **Chroma**, cosine similarity, top 5. Temperature 0.
 
+## Evaluation
+`evaluate.py` runs the questions in `questions.json`: 13 with an answer in the document, used for retrieval, and 2 without.
+
+| Retrieval | recall@5 | recall@10 | MRR@20 |
+|---|---|---|---|
+| Vector search (baseline) | 0.85 (11/13) | 1.00 (13/13) | 0.81 |
+
+Both misses at 5 are questions about a document code (ranks 6 and 10).
+
 ## Limits
 - Vector search only: no keywords, no reranker.
-- Quality: `evaluate.py` measures retrieval on the 15 questions in `questions.json`. No results recorded yet.
+- Small test set: with 13 questions, one question moves recall by about 8 points.
 - The LLM is a coding model: its Italian contains wrong words.
 - Codes that appear only inside the text can be missed: the only chunk with `FIA-F1-DOC-079` is ranked 10th.
 
