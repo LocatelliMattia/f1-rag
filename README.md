@@ -26,6 +26,13 @@ Personal learning project. Answers questions on the 2026 F1 Sporting Regulations
 
 The baseline misses two questions about a document code (ranks 6 and 10). Hybrid search moves them to 2 and 3.
 The cost: two paraphrased questions go down (1 to 2, and 1 to 5), so MRR is lower. We accept it because the LLM reads all 5 chunks.
+One of the 13 hits is fragile: question 6 is 5th only because of a tie. With 20 candidates per list, a chunk found by both searches always beats a chunk found by one, even if that one ranks it first.
+
+Answers, checked by hand on all 15 questions (`evaluate.py --answers`): 13 correct, 1 partly correct, 1 wrong.
+- Wrong (13, Italian): "car lengths" became "carrelli" (trolleys).
+- Partly correct (9): procedures for the "supply" of tyres, but the article is about how to use them.
+
+In both cases the right article was in the top 5, so the error comes from the LLM, not from the search.
 
 ## Limits
 - No reranker. BM25 cannot match Italian questions with the English text, except for shared words.
