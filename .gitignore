@@ -1,0 +1,9 @@
+.venv/
+db/
+__pycache__/
+.env
+# FIA document: download it (see README), do not redistribute
+docs/*.pdf
+# private notes
+HANDOFF.md
+CLAUDE.local.md
