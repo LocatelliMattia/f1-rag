@@ -1,4 +1,4 @@
-"""Shared by ingest.py and ask.py: documents and questions MUST use the same embedding model."""
+"""Shared by ingest.py and search.py: documents and questions MUST use the same embedding model."""
 import ollama
 
 EMBED_MODEL = "embeddinggemma"  # multilingual: Italian question, English document

@@ -12,7 +12,8 @@ Personal learning project. Answers questions on the 2026 F1 Sporting Regulations
 - **Chunks by article**, long ones split at 1,500 characters with 200 overlap: 388 chunks.
 - **Pages 93-99 excluded**: rules for 2027-2029 would mix with 2026.
 - **embeddinggemma**: multilingual, indexes everything in about 25 s. bge-m3 gave NaN errors on this GPU and took over 2 minutes.
-- **Chroma**, cosine similarity, top 5. Temperature 0.
+- **Hybrid search**: Chroma (cosine similarity) finds the meaning, BM25 finds exact words and codes. Reciprocal Rank Fusion joins the two lists by position, because their scores are on different scales.
+- **Top 5** chunks go to the LLM. Temperature 0.
 
 ## Evaluation
 `evaluate.py` runs the questions in `questions.json`: 13 with an answer in the document, used for retrieval, and 2 without.
@@ -20,13 +21,15 @@ Personal learning project. Answers questions on the 2026 F1 Sporting Regulations
 | Retrieval | recall@5 | recall@10 | MRR@20 |
 |---|---|---|---|
 | Vector search (baseline) | 0.85 (11/13) | 1.00 (13/13) | 0.81 |
+| BM25 | 0.69 (9/13) | 0.77 (10/13) | 0.53 |
+| **Hybrid (in use)** | **1.00 (13/13)** | 1.00 (13/13) | 0.76 |
 
-Both misses at 5 are questions about a document code (ranks 6 and 10).
+The baseline misses two questions about a document code (ranks 6 and 10). Hybrid search moves them to 2 and 3.
+The cost: two paraphrased questions go down (1 to 2, and 1 to 5), so MRR is lower. We accept it because the LLM reads all 5 chunks.
 
 ## Limits
-- Vector search only: no keywords, no reranker.
+- No reranker. BM25 cannot match Italian questions with the English text, except for shared words.
 - Small test set: with 13 questions, one question moves recall by about 8 points.
 - The LLM is a coding model: its Italian contains wrong words.
-- Codes that appear only inside the text can be missed: the only chunk with `FIA-F1-DOC-079` is ranked 10th.
 
 The regulations belong to the FIA and are not included in this repository.
