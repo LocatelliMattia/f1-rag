@@ -8,9 +8,8 @@ MAX_CHARS = 1500            # about 350 tokens
 OVERLAP = 200
 LAST_PAGE = 92              # from page 93: rules for 2027-2029, they would mix with 2026
 
-HEADER = re.compile(
-    r"SECTION B: SPORTING REGULATIONS\s+0\s+B\s+B\d+\s+2026 Formula 1: Sporting Regulations\s+"
-    r"©2026 Fédération Internationale de l’Automobile\s+25 June 2026\s+Issue 07\s*")
+# Page header. Two layouts exist (pages 90-92 differ), so match from its first to its last words.
+HEADER = re.compile(r"SECTION B: SPORTING.{0,250}?Issue 07\s*(?:0\s+B\s*)?", re.S)
 # "B1.6" (section), "B1.6.3" (article) or "APPENDIX B2: ..." alone at the start of a line
 HEADING = re.compile(r"^(B\d+\.\d+(?:\.\d+)?|APPENDIX B\d+:[^\n]*)\s*$", re.M)
 
@@ -35,6 +34,8 @@ def split_long(body):
         if end == len(body):
             break
         start = end - OVERLAP
+        while not body[start - 1].isspace():     # do not start in the middle of a word
+            start += 1
     return pieces
 
 def make_chunks():
@@ -49,7 +50,8 @@ def make_chunks():
         elif article.startswith("APPENDIX"):
             section = h.group(1).split(":")[1].strip()
         for offset, piece in split_long(body):
-            if len(piece) < 60:                  # a title with no text is not useful
+            # A section title with no text is not useful. A short article is: it is a real rule.
+            if len(piece) < 60 and article.count(".") != 2:
                 continue
             page = [p for pos, p in starts if pos <= h.end() + offset][-1]
             chunks.append({"article": article, "section": section, "page": page,
