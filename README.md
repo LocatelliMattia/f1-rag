@@ -4,7 +4,7 @@ Personal learning project. Answers questions on the 2026 F1 Sporting Regulations
 
     python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
     mkdir -p docs && curl -fL -A "Mozilla/5.0" -o docs/f1_2026_sporting.pdf "https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_b_sporting_-_iss_07_-_2026-06-25.pdf"
-    ollama pull embeddinggemma && ollama pull qwen2.5-coder:7b
+    ollama pull embeddinggemma && ollama pull qwen3.5:4b
     .venv/bin/python ingest.py
     .venv/bin/python ask.py "What is the pit lane speed limit?"
 
@@ -14,6 +14,7 @@ Personal learning project. Answers questions on the 2026 F1 Sporting Regulations
 - **embeddinggemma**: multilingual, indexes everything in about 25 s. bge-m3 gave NaN errors on this GPU and took over 2 minutes.
 - **Hybrid search**: Chroma (cosine similarity) finds the meaning, BM25 finds exact words and codes. Reciprocal Rank Fusion joins the two lists by position, because their scores are on different scales.
 - **Top 5** chunks go to the LLM. Temperature 0.
+- **qwen3.5:4b**, reasoning off: no wrong answers in the test below, against 4 for qwen2.5-coder:7b. It needs a recent Ollama (tested on 0.40.26).
 
 ## Evaluation
 `evaluate.py` runs the 40 questions in `questions.json`: 36 with an answer in the document, used for retrieval, and 4 without.
@@ -38,11 +39,24 @@ The last three columns count the questions with the right article in the top 5.
 
 First test, 15 questions (13 for retrieval): hybrid search improved recall@5 from 0.85 to 1.00. With more questions the value is 0.94, so the first set was too easy.
 
-Answers, checked by hand on those 15 questions (`evaluate.py --answers`): 13 correct, 1 partly correct, 1 wrong ("car lengths" became "carrelli", trolleys, in Italian). In both cases the right article was in the top 5, so the error comes from the LLM, not from the search.
+Answers of the first LLM (qwen2.5-coder:7b), checked by hand on those 15 questions (`evaluate.py --answers`): 13 correct, 1 partly correct, 1 wrong ("car lengths" became "carrelli", trolleys, in Italian). In both cases the right article was in the top 5, so the error comes from the LLM, not from the search.
+
+### Choice of the LLM
+`compare_llms.py` gives both models the same 40 questions, chunks and prompt. The answers are in random order without the model name, and were graded before opening the key: 2 correct, 1 partly correct, 0 wrong. If the right article is not in the chunks, "not found" is correct.
+
+| LLM | correct | partly | wrong | points (of 80) | words per answer | seconds per answer |
+|---|---|---|---|---|---|---|
+| qwen2.5-coder:7b | 33 | 3 | **4** | 69 | 24 | 4.4 |
+| **qwen3.5:4b (in use)** | 33 | 7 | **0** | **73** | 47 | 4.1 |
+
+- Same number of correct answers, different errors. qwen2.5-coder invents ("25 points", with a false citation) or says the opposite of the rule (questions 25 and 31). qwen3.5 writes twice as much and gets some details wrong.
+- In regulations, "not found" is better than an invented answer with a citation. This is the reason for the choice, more than the 4 points.
+- The smaller model is not much faster: on a 4 GB GPU, neither model fits completely.
+- Limits of this test: one run; 8 questions graded by me and 32 by an AI assistant (Claude); the style of the answers can reveal the model.
 
 ## Limits
 - BM25 cannot match Italian questions with the English text, except for shared words.
 - Small test set: with 36 questions, one question moves recall by about 3 points.
-- The LLM is a coding model: its Italian contains wrong words.
+- The LLM adds details that nobody asked for, and sometimes they are wrong: it expanded "DE" (Demonstration Event) incorrectly. Its Italian is not tested yet.
 
 The regulations belong to the FIA and are not included in this repository.

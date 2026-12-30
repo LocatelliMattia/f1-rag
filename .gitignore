@@ -4,6 +4,10 @@ __pycache__/
 .env
 # FIA document: download it (see README), do not redistribute
 docs/*.pdf
+# written by compare_llms.py
+compare_blind.md
+compare_key.json
+compare_grades.json
 # private notes
 HANDOFF.md
 CLAUDE.local.md

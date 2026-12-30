@@ -3,7 +3,7 @@ import sys
 import ollama
 from search import hybrid_search
 
-LLM = "qwen2.5-coder:7b"
+LLM = "qwen3.5:4b"
 K = 5
 
 SYSTEM = """You answer questions about the 2026 Formula 1 Sporting Regulations.
@@ -17,10 +17,11 @@ Rules:
 def retrieve(question, k=K):
     return hybrid_search(question, k)
 
-def answer(question, chunks):
+def answer(question, chunks, model=LLM):
     context = "\n\n".join(f"<excerpt article=\"{c['article']}\" page=\"{c['page']}\">\n{c['text']}\n</excerpt>"
                           for c in chunks)
-    r = ollama.chat(model=LLM, options={"temperature": 0, "num_ctx": 4096}, messages=[
+    # think=False: some models write a long reasoning first, and it would be slow here.
+    r = ollama.chat(model=model, think=False, options={"temperature": 0, "num_ctx": 4096}, messages=[
         {"role": "system", "content": SYSTEM},
         {"role": "user", "content": f"{context}\n\nQuestion: {question}"}])
     return r.message.content
