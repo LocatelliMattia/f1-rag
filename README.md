@@ -16,27 +16,26 @@ Personal learning project. Answers questions on the 2026 F1 Sporting Regulations
 - **Top 5** chunks go to the LLM. Temperature 0.
 
 ## Evaluation
-`evaluate.py` runs the questions in `questions.json`: 13 with an answer in the document, used for retrieval, and 2 without.
+`evaluate.py` runs the 40 questions in `questions.json`: 36 with an answer in the document, used for retrieval, and 4 without.
 
-| Retrieval | recall@5 | recall@10 | MRR@20 |
-|---|---|---|---|
-| Vector search (baseline) | 0.85 (11/13) | 1.00 (13/13) | 0.81 |
-| BM25 | 0.69 (9/13) | 0.77 (10/13) | 0.53 |
-| **Hybrid (in use)** | **1.00 (13/13)** | 1.00 (13/13) | 0.76 |
+| Retrieval | recall@5 | MRR@20 | direct (16) | paraphrased (12) | code (8) |
+|---|---|---|---|---|---|
+| Vector search | 0.89 (32/36) | **0.82** | 16 | **11** | 5 |
+| BM25 | 0.81 (29/36) | 0.71 | 16 | 5 | **8** |
+| **Hybrid (in use)** | **0.94 (34/36)** | 0.79 | 16 | 10 | **8** |
 
-The baseline misses two questions about a document code (ranks 6 and 10). Hybrid search moves them to 2 and 3.
-The cost: two paraphrased questions go down (1 to 2, and 1 to 5), so MRR is lower. We accept it because the LLM reads all 5 chunks.
-One of the 13 hits is fragile: question 6 is 5th only because of a tie. With 20 candidates per list, a chunk found by both searches always beats a chunk found by one, even if that one ranks it first.
+The last three columns count the questions with the right article in the top 5.
+- Vectors miss codes, BM25 misses paraphrases: they fail on different questions.
+- Hybrid search has a cost: a chunk found by both searches always beats a chunk found by one (20 candidates per list, RRF k = 60). So a paraphrase that only the vectors understand goes down: question 17 from 2 to 10.
+- Both searches fail question 37 ("The lights procedure was called off once"): vectors rank it 16th, BM25 does not find it.
 
-Answers, checked by hand on all 15 questions (`evaluate.py --answers`): 13 correct, 1 partly correct, 1 wrong.
-- Wrong (13, Italian): "car lengths" became "carrelli" (trolleys).
-- Partly correct (9): procedures for the "supply" of tyres, but the article is about how to use them.
+First test, 15 questions (13 for retrieval): hybrid search improved recall@5 from 0.85 to 1.00. With more questions the value is 0.94, so the first set was too easy.
 
-In both cases the right article was in the top 5, so the error comes from the LLM, not from the search.
+Answers, checked by hand on those 15 questions (`evaluate.py --answers`): 13 correct, 1 partly correct, 1 wrong ("car lengths" became "carrelli", trolleys, in Italian). In both cases the right article was in the top 5, so the error comes from the LLM, not from the search.
 
 ## Limits
 - No reranker. BM25 cannot match Italian questions with the English text, except for shared words.
-- Small test set: with 13 questions, one question moves recall by about 8 points.
+- Small test set: with 36 questions, one question moves recall by about 3 points.
 - The LLM is a coding model: its Italian contains wrong words.
 
 The regulations belong to the FIA and are not included in this repository.
