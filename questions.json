@@ -1,0 +1,17 @@
+[
+  {"id": 1, "type": "direct", "question": "What is the speed limit in the pit lane?", "articles": ["B1.6.3"], "answer": "80 km/h", "evidence": "80km/h"},
+  {"id": 2, "type": "direct", "question": "How many drivers can a Competitor use in Races during a Championship?", "articles": ["B1.7.1"], "answer": "At most 4", "evidence": "maximum of four (4) drivers"},
+  {"id": 3, "type": "direct", "question": "How long is Q1 in the Race Qualifying session?", "articles": ["B2.4.2"], "answer": "18 minutes", "evidence": "first eighteen (18) minutes"},
+  {"id": 4, "type": "direct", "question": "How many days of TPC can each Competitor complete in a calendar year?", "articles": ["B11.3.6"], "answer": "At most 20 days", "evidence": "maximum of twenty (20) days of TPC"},
+  {"id": 5, "type": "paraphrased", "question": "How much does a team pay if its driver goes too fast in the pits during practice?", "articles": ["B1.6.3"], "answer": "100 euros for each km/h above the limit, up to 1000 euros", "evidence": "€100 for each km/h"},
+  {"id": 6, "type": "paraphrased", "question": "Can anybody help the person at the wheel to control the car?", "articles": ["B1.8.1"], "answer": "No, the driver must drive alone and unaided", "evidence": "alone and unaided"},
+  {"id": 7, "type": "paraphrased", "question": "At a show event with an old car, how far can it be driven?", "articles": ["B11.7.3"], "answer": "At most 50 km during the event (DE with a Previous Car)", "evidence": "exceed 50km"},
+  {"id": 8, "type": "code", "question": "What is document FIA-F1-DOC-079 about?", "articles": ["B3.5.8"], "answer": "Requirements for the Parc Fermé Cameras: installation, field of view, connection, operation", "evidence": "FIA-F1-DOC-079"},
+  {"id": 9, "type": "code", "question": "What does document FIA-F1-DOC-062 describe?", "articles": ["B6.1.3"], "answer": "Tyre procedures provided by the FIA and the Tyre Supplier", "evidence": "FIA-F1-DOC-062"},
+  {"id": 10, "type": "code", "question": "What does document FIA-F1-DOC-058 define?", "articles": ["B7.2.1"], "answer": "The use of Boost mode", "evidence": "FIA-F1-DOC-058"},
+  {"id": 11, "type": "code", "question": "What does article B5.1.1 say?", "articles": ["B5.1.1"], "answer": "A driver must take part in at least one LTCS before starting a TTCS", "evidence": "at least one (1) LTCS"},
+  {"id": 12, "type": "italian", "question": "Quante persone del team possono entrare nel parco chiuso dopo la gara, per ogni vettura?", "articles": ["B3.6.3"], "answer": "Al massimo 3 per vettura", "evidence": "maximum of three (3) team personnel"},
+  {"id": 13, "type": "italian", "question": "Dietro la Safety Car con scarsa visibilità, qual è la distanza massima tra le vetture?", "articles": ["B5.13.2", "B5.10.2", "B5.15.2"], "answer": "20 lunghezze di vettura, se il Direttore di Gara lo decide", "evidence": "twenty (20) car lengths"},
+  {"id": 14, "type": "unanswerable", "question": "How many points does the winner of a Race get?", "articles": [], "answer": "Not found in the regulations"},
+  {"id": 15, "type": "unanswerable", "question": "Quanto costa un biglietto per il GP di Monza?", "articles": [], "answer": "Not found in the regulations"}
+]
