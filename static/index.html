@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 2026 regulations</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 3rem auto; padding: 0 1rem; }
+  form { display: flex; gap: .5rem; }
+  input { flex: 1; min-width: 0; }
+  input, button { font: inherit; padding: .5rem .75rem; }
+  #answer, .chunk p { white-space: pre-wrap; overflow-wrap: anywhere; }
+  #answer { margin: 1.5rem 0; }
+  #times, .chunk small { opacity: .7; }
+  .chunk { border-top: 1px solid #8886; padding: .75rem 0; }
+  .chunk p { margin: .25rem 0 0; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>F1 2026 Sporting Regulations</h1>
+<form id="form">
+  <input id="question" aria-label="Question" placeholder="What is the pit lane speed limit?" maxlength="500" required autofocus>
+  <button id="ask">Ask</button>
+</form>
+<div id="answer" aria-live="polite"></div>
+<div id="details" hidden>
+  <p id="times"></p>
+  <button id="toggle" type="button" aria-controls="chunks"></button>
+  <div id="chunks" hidden></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function showChunks(visible) {
+  $("chunks").hidden = !visible;
+  $("toggle").textContent = visible ? "Hide sources" : "Show sources";
+  $("toggle").setAttribute("aria-expanded", visible);
+}
+
+// textContent, not innerHTML: text from the LLM or the PDF is never run as HTML.
+function element(tag, text) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  return e;
+}
+
+function chunkElement(c) {
+  const div = document.createElement("div");
+  div.className = "chunk";
+  div.append(element("strong", c.article), " ",
+             element("small", `p. ${c.page} · ${c.section} · score ${c.score.toFixed(4)}`),
+             element("p", c.text));
+  return div;
+}
+
+async function ask(question) {
+  const r = await fetch("/chat", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({question}),
+  });
+  if (r.status === 422) throw new Error("Write a question of 1 to 500 characters.");
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || `Server error ${r.status}`);
+  return r.json();
+}
+
+$("toggle").onclick = () => showChunks($("chunks").hidden);
+
+$("form").onsubmit = async event => {
+  event.preventDefault();
+  $("ask").disabled = true;
+  $("details").hidden = true;
+  $("answer").textContent = "Searching…";
+  try {
+    const r = await ask($("question").value);
+    $("answer").textContent = r.answer;
+    $("times").textContent = `Search ${r.search_seconds.toFixed(1)} s · LLM ${r.llm_seconds.toFixed(1)} s`;
+    $("chunks").replaceChildren(...r.chunks.map(chunkElement));
+    showChunks(false);                       // hidden again for every new answer
+    $("details").hidden = false;
+  } catch (e) {
+    $("answer").textContent = e.message;
+  } finally {
+    $("ask").disabled = false;
+  }
+};
+</script>
+</body>
+</html>

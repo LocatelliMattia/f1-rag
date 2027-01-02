@@ -8,6 +8,20 @@ Personal learning project. Answers questions on the 2026 F1 Sporting Regulations
     .venv/bin/python ingest.py
     .venv/bin/python ask.py "What is the pit lane speed limit?"
 
+## Web interface
+
+    .venv/bin/uvicorn app:app
+
+Run it from the project folder, then open http://127.0.0.1:8000. The page shows the answer; "Show sources" opens the 5 chunks that the LLM received. Tests: `.venv/bin/python -m pytest`.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /` | The page (`static/index.html`, no framework) |
+| `POST /chat` | `{"question": "..."}` -> answer, chunks, search and LLM times. 422 if the question is empty or over 500 characters, 503 if Ollama fails |
+| `GET /health` | 200 if Ollama replies and the index has chunks, otherwise 503 |
+
+FastAPI also writes the API documentation at `/docs`. Every question is independent: there is no chat memory.
+
 ## Choices
 - **Chunks by article**, long ones split at 1,500 characters with 200 overlap: 388 chunks.
 - **Pages 93-99 excluded**: rules for 2027-2029 would mix with 2026.
@@ -57,6 +71,6 @@ Answers of the first LLM (qwen2.5-coder:7b), checked by hand on those 15 questio
 ## Limits
 - BM25 cannot match Italian questions with the English text, except for shared words.
 - Small test set: with 36 questions, one question moves recall by about 3 points.
-- The LLM adds details that nobody asked for, and sometimes they are wrong: it expanded "DE" (Demonstration Event) incorrectly. Its Italian is not tested yet.
+- The LLM adds details that nobody asked for, and sometimes they are wrong: it expanded "DE" (Demonstration Event) incorrectly. In Italian it can fail: for "Qual è il limite di velocità in pit lane?" it said "not found", with the right article (B1.6.3) first in the chunks. Only this question was tried.
 
 The regulations belong to the FIA and are not included in this repository.
